@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Crentions League - 7 a 0</title>
+  <style>
+    :root {
+      --bg-cream: #f4edd8;
+      --banner-gold: #d4aa43;
+      --field-green: #2d8248;
+      --field-stripe: #277440;
+      --btn-red: #e63946;
+      --btn-red-hover: #c12a36;
+      --btn-wsp: #25D366;
+      --btn-wsp-hover: #1da851;
+      --card-bg: #ffffff;
+      --text-dark: #1e1e1e;
+      --border-color: #222222;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Arial Black', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      touch-action: manipulation;
+    }
+
+    .top-banner {
+      width: 100%;
+      background-color: var(--banner-gold);
+      color: #111;
+      text-align: center;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      padding: 12px;
+    }
+
+    .screen { display: none; }
+    .active { display: block; animation: fadeIn 0.25s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2, h3 { text-align: center; margin: 8px 0; text-transform: uppercase; line-height: 1.1; }
+
+    .panel {
+      background: var(--card-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 0 var(--border-color);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      margin: 8px 0;
+      background: #fafafa;
+    }
+
+    /* BOTÕES OTIMIZADOS PARA CELULAR */
+    .btn-red, .btn-wsp {
+      width: 100%;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-color);
+      transition: transform 0.1s, box-shadow 0.1s;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-red { background: var(--btn-red); color: #fff; }
+    .btn-red:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--border-color); }
+    .btn-red:disabled { background: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    .btn-wsp { background: var(--btn-wsp); color: #fff; }
+    .btn-wsp:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--border-color); }
+
+    .btn-small {
+      background: #fff;
+      border: 2px solid var(--border-color);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    /* CAMPO DE FUTEBOL */
+    .pitch {
+      background: repeating-linear-gradient(
+        0deg,
+        var(--field-green),
+        var(--field-green) 35px,
+        var(--field-stripe) 35px,
+        var(--field-stripe) 70px
+      );
+      border: 3px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 440px;
+      box-shadow: 0 4px 0 var(--border-color);
+    }
+
+    .pitch-row { display: flex; justify-content: space-around; align-items: center; }
+
+    .slot-circle {
+      width: 60px;
+      height: 60px;
+      border: 2px dashed rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    .player-card-filled {
+      background: #fff;
+      border: 2px solid var(--border-color);
+      border-radius: 6px;
+      width: 115px;
+      padding: 6px 4px;
+      text-align: center;
+      box-shadow: 0 2px 0 var(--border-color);
+    }
+    .player-card-filled .p-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: #111;
+      line-height: 1.1;
+      margin-bottom: 3px;
+      word-wrap: break-word;
+    }
+    .player-card-filled .p-ovr {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: bold;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-color);
+      padding: 1px 4px;
+      border-radius: 8px;
+    }
+
+    /* VISÃO GERAL DOS TIMES */
+    .teams-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .team-overview-card {
+      background: #fff;
+      border: 2px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: Arial, sans-serif;
+      box-shadow: 0 2px 0 var(--border-color);
+    }
+    .team-overview-card h4 { margin: 0 0 4px 0; font-size: 11px; font-family: 'Arial Black'; color: #111; }
+    .team-overview-card ul { list-style: none; padding: 0; margin: 0; font-size: 10px; }
+    .team-overview-card li { margin-bottom: 2px; border-bottom: 1px dotted #eee; padding-bottom: 1px; }
+
+    /* CARD DE PARTIDA estilo 7 A 0 */
+    .match-box {
+      background: #fff;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 0 var(--border-color);
+      overflow: hidden;
+    }
+    .match-header-7a0 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #fff;
+      border-bottom: 2px solid #eee;
+    }
+    .match-team-title { font-size: 12px; font-weight: 900; max-width: 36%; line-height: 1.1; }
+    .match-score-container { display: flex; align-items: center; gap: 6px; }
+    .match-score-num { font-size: 18px; font-weight: 900; color: var(--field-green); }
+    .match-timer-badge {
+      background: #fff0f0;
+      color: var(--btn-red);
+      border: 1px solid var(--btn-red);
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 4px;
+    }
+
+    .match-events-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #fafafa;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      min-height: 35px;
+      border-left: 4px solid var(--field-green);
+    }
+    .team-events { display: flex; flex-direction: column; gap: 2px; }
+
+    /* PREMIAÇÃO */
+    .award-card {
+      background: #fff;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 0 var(--border-color);
+      font-family: Arial, sans-serif;
+    }
+    .award-icon { font-size: 24px; }
+    .award-info h4 { margin: 0; font-size: 10px; color: #666; text-transform: uppercase; }
+    .award-info p { margin: 1px 0 0 0; font-size: 13px; font-weight: bold; color: #111; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.75);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 15px;
+    }
+    .modal-content {
+      background: var(--bg-cream);
+      border: 3px solid var(--border-color);
+      border-radius: 10px;
+      padding: 15px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 5px 0 var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-banner">🔴 CRENTIONS LEAGUE • EDIÇÃO PELADA 🔴</div>
+
+  <div class="container">
+
+    <!-- TELA 1: SETUP -->
+    <div id="screen-setup" class="screen active">
+      <div class="panel">
+        <h2 style="font-size: 18px;">Monte sua Equipe</h2>
+        <p style="text-align: center; font-family: Arial, sans-serif; font-size: 12px; margin-bottom: 5px;">Nome do seu time na pelada:</p>
+        <input type="text" id="input-team-name" value="Morávios FC" maxlength="20">
+      </div>
+      <button class="btn-red" onclick="iniciarSorteio()">INICIAR DRAFT 🎲</button>
+    </div>
+
+    <!-- TELA 2: DRAFT NO CAMPO -->
+    <div id="screen-draft" class="screen">
+      <div class="panel" style="margin-bottom: 8px; text-align: center; padding: 8px;">
+        <span id="display-team-name" style="font-size: 15px; font-weight: 900;"></span>
+        <div style="font-size: 11px; font-family: Arial, sans-serif;">FORÇA TOTAL: <strong id="draft-total-ovr">0</strong> OVER</div>
+      </div>
+
+      <div class="pitch">
+        <div class="pitch-row"><div id="slot-5"><div class="slot-circle">PIV</div></div></div>
+        <div class="pitch-row"><div id="slot-4"><div class="slot-circle">MEI</div></div></div>
+        <div class="pitch-row">
+          <div id="slot-2"><div class="slot-circle">ALE</div></div>
+          <div id="slot-3"><div class="slot-circle">ALD</div></div>
+        </div>
+        <div class="pitch-row"><div id="slot-1"><div class="slot-circle">FIX</div></div></div>
+        <div class="pitch-row"><div id="slot-0"><div class="slot-circle">GOL</div></div></div>
+      </div>
+
+      <button id="btn-draw" class="btn-red" onclick="sortearProximoJogador()">ROLAR GOLEIRO 🎲</button>
+    </div>
+
+    <!-- TELA 3: VISÃO GERAL DOS TIMES -->
+    <div id="screen-overview" class="screen">
+      <div class="panel" style="margin-bottom: 8px; padding: 8px;">
+        <h2 style="font-size: 16px;">Times da Crentions League</h2>
+        <p style="text-align: center; font-family: Arial, sans-serif; font-size: 11px; margin: 0;">Confira os 8 esquadrões sorteados:</p>
+      </div>
+      <div id="teams-overview-container" class="teams-grid"></div>
+      <button class="btn-red" onclick="iniciarCampeonato()">INICIAR CAMPEONATO 🚀</button>
+    </div>
+
+    <!-- TELA 4: CAMPEONATO / PARTIDAS -->
+    <div id="screen-tournament" class="screen">
+      <h2 id="phase-title" style="font-size: 18px;">Quartas de Final</h2>
+      <div id="matches-list"></div>
+      <div id="tournament-actions"></div>
+    </div>
+
+    <!-- TELA 5: PREMIAÇÃO FINAL E RESUMO -->
+    <div id="screen-awards" class="screen">
+      <div class="panel">
+        <h2 id="champion-title" style="color: var(--field-green); margin-bottom: 10px; font-size: 18px;">🏆 CAMPEÃO 🏆</h2>
+        <h3 style="font-size: 14px;">Estatísticas & Resenha</h3>
+        <div id="awards-container"></div>
+      </div>
+      <button class="btn-wsp" onclick="compartilharWhatsApp()">COMPARTILHAR NO WHATSAPP 📲</button>
+      <button class="btn-red" onclick="location.reload()">JOGAR NOVAMENTE 🎲</button>
+    </div>
+
+  </div>
+
+  <!-- MODAL DE ESCALAÇÃO INDIVIDUAL -->
+  <div id="modal-lineup" class="modal">
+    <div class="modal-content">
+      <h3 id="modal-team-name" style="font-size: 16px;">Escalação</h3>
+      <ul id="modal-player-list" style="list-style:none; padding:0; font-family:Arial, sans-serif; font-size:12px;"></ul>
+      <button class="btn-red" style="padding: 10px; font-size: 14px;" onclick="fecharModal()">FECHAR</button>
+    </div>
+  </div>
+
+  <script>
+    const GOLEIROS = [
+      { nome: "Felipe 140 kg", over: 70 },
+      { nome: "Felipe 120 kg", over: 80 },
+      { nome: "Felipe 110 kg", over: 88 },
+      { nome: "Juliandro", over: 90 },
+      { nome: "Jhonatas", over: 88 },
+      { nome: "Luiz no Gol", over: 85 }
+    ];
+
+    const LINHA = [
+      { nome: "Hiago Fominha", over: 77 }, { nome: "Hiago Tocando a Bola", over: 87 },
+      { nome: "Caio Valdívia", over: 91 }, { nome: "Caio Cabelo Curto", over: 85 },
+      { nome: "JV Dedé no Auge", over: 99 }, { nome: "JV", over: 82 },
+      { nome: "Janderson", over: 88 }, { nome: "Janderson Churrasqueiro", over: 99 },
+      { nome: "Diego", over: 89 }, { nome: "Luiz Sóbrio", over: 70 },
+      { nome: "Luiz Virado", over: 90 }, { nome: "Juliano", over: 95 },
+      { nome: "Marcelinho", over: 92 }, { nome: "Marcelinho Calvo", over: 95 },
+      { nome: "Rafael", over: 89 }, { nome: "Rafael Botafogo 24", over: 95 },
+      { nome: "Juninho Natural", over: 77 }, { nome: "Juninho Hormonizado", over: 86 },
+      { nome: "Segóvia", over: 89 }, { nome: "Sr Márcio", over: 82 },
+      { nome: "Pr Josny", over: 87 }, { nome: "Pecador Josny", over: 77 },
+      { nome: "Richard", over: 85 }, { nome: "DG", over: 85 },
+      { nome: "Renan Podre no Tendão", over: 85 }, { nome: "Renan", over: 93 },
+      { nome: "Hércules", over: 86 }, { nome: "Glaucio", over: 85 },
+      { nome: "Pedro Cadedos", over: 86 }, { nome: "Fabio Virado", over: 84 },
+      { nome: "Fabio", over: 85 }, { nome: "Rodrigo", over: 84 }, { nome: "Gustavo C.", over: 86 }, 
+      { nome: "Taninho", over: 92 }, { nome: "Bruninho", over: 99 }, 
+      { nome: "Hiago", over: 89 }, { nome: "Diego jogando com o Juliano", over: 99 }
+    ];
+
+    const NOMES_CPU = [
+      "Galiléia FC", "Jerusalém Utd", "Real Batista", 
+      "Paris Gospel", "Inter de Milagres", 
+      "Atletas de Cristo", "Bayern Crentes", "Presbiteriano de Munich", "Meto Distas FC"
+    ];
+
+    let meuTime = { nome: "Morávios FC", elenco: [], forca: 0, isPlayer: true };
+    let todosTimes = [];
+    let chaveamento = [];
+    let draftStep = 0;
+    let poolGoleiros = [];
+    let poolLinha = [];
+    let faseAtual = 0;
+    let statsTorneio = { gols: {}, sofridosGk: {}, cartoes: {} };
+    let textoResumoWhatsApp = "";
+
+    function embaralhar(arr) {
+      return arr.slice().sort(() => Math.random() - 0.5);
+    }
+
+    function iniciarSorteio() {
+      const nomeInput = document.getElementById("input-team-name").value.trim();
+      meuTime.nome = nomeInput || "Morávios FC";
+      meuTime.elenco = [];
+      meuTime.forca = 0;
+
+      document.getElementById("display-team-name").innerText = meuTime.nome;
+      poolGoleiros = embaralhar(GOLEIROS);
+      poolLinha = embaralhar(LINHA);
+
+      const posLabels = ["GOL", "FIX", "ALE", "ALD", "MEI", "PIV"];
+      for(let i=0; i<6; i++) {
+        document.getElementById(`slot-${i}`).innerHTML = `<div class="slot-circle">${posLabels[i]}</div>`;
+      }
+
+      draftStep = 0;
+      document.getElementById("draft-total-ovr").innerText = "0";
+      document.getElementById("btn-draw").innerText = "ROLAR GOLEIRO 🎲";
+      document.getElementById("btn-draw").onclick = sortearProximoJogador;
+
+      trocarTela("screen-setup", "screen-draft");
+    }
+
+    function sortearProximoJogador() {
+      if (draftStep >= 6) return;
+
+      let jog = (draftStep === 0) ? poolGoleiros.pop() : poolLinha.pop();
+      meuTime.elenco.push(jog);
+      meuTime.forca += jog.over;
+
+      const slot = document.getElementById(`slot-${draftStep}`);
+      slot.innerHTML = `
+        <div class="player-card-filled">
+          <div class="p-name">${draftStep === 0 ? '🧤' : '⚽'} ${jog.nome}</div>
+          <span class="p-ovr">OVR ${jog.over}</span>
+        </div>
+      `;
+
+      document.getElementById("draft-total-ovr").innerText = meuTime.forca;
+      draftStep++;
+
+      const btn = document.getElementById("btn-draw");
+      if (draftStep < 6) {
+        btn.innerText = `ROLAR JOGADOR ${draftStep + 1} 🎲`;
+      } else {
+        btn.innerText = "VER TIMES DA LEAGUE 🚀";
+        btn.onclick = irParaVisaoGeral;
+      }
+    }
+
+    function irParaVisaoGeral() {
+      const cpus = embaralhar(NOMES_CPU).map(nome => {
+        const gk = embaralhar(GOLEIROS)[0];
+        const linhas = embaralhar(LINHA).slice(0, 5);
+        const elenco = [gk, ...linhas];
+        const forca = elenco.reduce((s, j) => s + j.over, 0);
+        return { nome, elenco, forca, isPlayer: false };
+      });
+
+      todosTimes = [meuTime, ...cpus];
+
+      // Inicializar estatísticas
+      todosTimes.forEach(t => {
+        t.elenco.forEach(j => {
+          if (!statsTorneio.gols[j.nome]) statsTorneio.gols[j.nome] = 0;
+          if (!statsTorneio.cartoes[j.nome]) statsTorneio.cartoes[j.nome] = 0;
+        });
+        const gkNome = t.elenco[0].nome;
+        if (!statsTorneio.sofridosGk[gkNome]) statsTorneio.sofridosGk[gkNome] = 0;
+      });
+
+      const container = document.getElementById("teams-overview-container");
+      container.innerHTML = "";
+      todosTimes.forEach(t => {
+        container.innerHTML += `
+          <div class="team-overview-card" style="${t.isPlayer ? 'border-color: var(--field-green); background:#f0fff4;' : ''}">
+            <h4>${t.isPlayer ? '⭐ ' : ''}${t.nome} (${t.forca} OVR)</h4>
+            <ul>
+              <li>🧤 ${t.elenco[0].nome} (${t.elenco[0].over})</li>
+              ${t.elenco.slice(1).map(p => `<li>⚽ ${p.nome} (${p.over})</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      });
+
+      trocarTela("screen-draft", "screen-overview");
+    }
+
+    function iniciarCampeonato() {
+      chaveamento = embaralhar(todosTimes);
+      faseAtual = 0;
+      trocarTela("screen-overview", "screen-tournament");
+      carregarRodada("Quartas de Final");
+    }
+
+    function carregarRodada(titulo) {
+      document.getElementById("phase-title").innerText = titulo;
+      const container = document.getElementById("matches-list");
+      container.innerHTML = "";
+
+      for (let i = 0; i < chaveamento.length; i += 2) {
+        const t1 = chaveamento[i];
+        const t2 = chaveamento[i+1];
+
+        container.innerHTML += `
+          <div class="match-box" id="match-${i}">
+            <div class="match-header-7a0">
+              <span class="match-team-title" style="${t1.isPlayer ? 'color: var(--field-green)' : ''}">${t1.nome}</span>
+              <div class="match-score-container">
+                <span class="match-score-num" id="score-t1-${i}">0</span>
+                <span style="color:#999; font-size:12px;">-</span>
+                <span class="match-score-num" id="score-t2-${i}">0</span>
+                <span class="match-timer-badge" id="timer-${i}">00'</span>
+              </div>
+              <span class="match-team-title" style="text-align:right; ${t2.isPlayer ? 'color: var(--field-green)' : ''}">${t2.nome}</span>
+            </div>
+            <div class="match-events-container">
+              <div class="team-events" id="events-t1-${i}"></div>
+              <div class="team-events" id="events-t2-${i}" style="text-align:right;"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("tournament-actions").innerHTML = `
+        <button id="btn-sim" class="btn-red" onclick="simularRodada10Segundos()">SIMULAR PARTIDAS (10s) 🎲</button>
+      `;
+    }
+
+    function simularRodada10Segundos() {
+      const btnSim = document.getElementById("btn-sim");
+      btnSim.disabled = true;
+
+      let scriptsPartidas = [];
+      let vencedores = [];
+      let playerEliminado = false;
+
+      for (let i = 0; i < chaveamento.length; i += 2) {
+        const t1 = chaveamento[i];
+        const t2 = chaveamento[i+1];
+
+        let r1 = t1.forca + Math.floor(Math.random() * 50);
+        let r2 = t2.forca + Math.floor(Math.random() * 50);
+
+        let g1 = 0, g2 = 0;
+        if (r1 > r2) {
+          g1 = Math.floor((r1 - r2) / 16) + Math.floor(Math.random() * 2);
+          g2 = Math.floor(Math.random() * 2);
+        } else {
+          g2 = Math.floor((r2 - r1) / 16) + Math.floor(Math.random() * 2);
+          g1 = Math.floor(Math.random() * 2);
+        }
+        if (g1 === g2) { if (Math.random() > 0.5) g1++; else g2++; }
+
+        const vencedor = g1 > g2 ? t1 : t2;
+        const perdedor = g1 > g2 ? t2 : t1;
+        vencedores.push(vencedor);
+        if (perdedor.isPlayer) playerEliminado = true;
+
+        statsTorneio.sofridosGk[t1.elenco[0].nome] += g2;
+        statsTorneio.sofridosGk[t2.elenco[0].nome] += g1;
+
+        let eventos = [];
+        
+        for (let g = 0; g < g1; g++) {
+          let autor = t1.elenco.slice(1)[Math.floor(Math.random() * 5)];
+          eventos.push({ min: Math.floor(Math.random() * 88) + 1, team: 1, type: 'gol', player: autor.nome });
+          statsTorneio.gols[autor.nome]++;
+        }
+        for (let g = 0; g < g2; g++) {
+          let autor = t2.elenco.slice(1)[Math.floor(Math.random() * 5)];
+          eventos.push({ min: Math.floor(Math.random() * 88) + 1, team: 2, type: 'gol', player: autor.nome });
+          statsTorneio.gols[autor.nome]++;
+        }
+        t1.elenco.forEach(j => {
+          if (Math.random() < 0.20) {
+            eventos.push({ min: Math.floor(Math.random() * 88) + 1, team: 1, type: 'amarelo', player: j.nome });
+            statsTorneio.cartoes[j.nome] += 1;
+          }
+          if (Math.random() < 0.04) {
+            eventos.push({ min: Math.floor(Math.random() * 88) + 1, team: 1, type: 'vermelho', player: j.nome });
+            statsTorneio.cartoes[j.nome] += 3;
+          }
+        });
+        t2.elenco.forEach(j => {
+          if (Math.random() < 0.20) {
+            eventos.push({ min: Math.floor(Math.random() * 88) + 1, team: 2, type: 'amarelo', player: j.nome });
+            statsTorneio.cartoes[j.nome] += 1;
+          }
+          if (Math.random() < 0.04) {
+            eventos.push({ min: Math.floor(Math.random() * 88) + 1, team: 2, type: 'vermelho', player: j.nome });
+            statsTorneio.cartoes[j.nome] += 3;
+          }
+        });
+
+        eventos.sort((a, b) => a.min - b.min);
+        scriptsPartidas.push({ matchIndex: i, eventos, score1: 0, score2: 0 });
+      }
+
+      let minutoAtual = 0;
+      const intervalDuration = 100;
+
+      const timer = setInterval(() => {
+        minutoAtual++;
+
+        scriptsPartidas.forEach(script => {
+          const idx = script.matchIndex;
+          document.getElementById(`timer-${idx}`).innerText = `${minutoAtual}'`;
+
+          const evsMinuto = script.eventos.filter(e => e.min === minutoAtual);
+          evsMinuto.forEach(ev => {
+            let texto = "";
+            if (ev.type === 'gol') {
+              texto = `⚽ ${ev.min}' ${ev.player}`;
+              if (ev.team === 1) script.score1++; else script.score2++;
+              document.getElementById(`score-t1-${idx}`).innerText = script.score1;
+              document.getElementById(`score-t2-${idx}`).innerText = script.score2;
+            } else if (ev.type === 'amarelo') {
+              texto = `🟨 ${ev.min}' ${ev.player}`;
+            } else if (ev.type === 'vermelho') {
+              texto = `🟥 ${ev.min}' ${ev.player}`;
+            }
+
+            const targetDiv = document.getElementById(ev.team === 1 ? `events-t1-${idx}` : `events-t2-${idx}`);
+            targetDiv.innerHTML += `<div>${texto}</div>`;
+          });
+        });
+
+        if (minutoAtual >= 90) {
+          clearInterval(timer);
+          chaveamento = vencedores;
+          concluirRodada();
+        }
+      }, intervalDuration);
+    }
+
+    function concluirRodada() {
+      const actions = document.getElementById("tournament-actions");
+
+      if (faseAtual === 2) {
+        // FINALIZADO!
+        const campeao = chaveamento[0];
+        actions.innerHTML = `
+          <button class="btn-red" onclick="exibirPremiacao('${campeao.nome}')">VER PREMIAÇÃO DO TORNEIO 🏆</button>
+        `;
+      } else {
+        faseAtual++;
+        const prox = faseAtual === 1 ? "Semifinais" : "Grande Final";
+        actions.innerHTML = `<button class="btn-red" onclick="carregarRodada('${prox}')">AVANÇAR PARA AS ${prox.toUpperCase()} 🚀</button>`;
+      }
+    }
+
+    function exibirPremiacao(nomeCampeao) {
+      const timeCampeao = todosTimes.find(t => t.nome === nomeCampeao);
+      document.getElementById("champion-title").innerText = `🏆 ${nomeCampeao.toUpperCase()} CAMPEÃO! 🏆`;
+
+      // 1. Artilheiro
+      let artilheiroNome = "-";
+      let maxGols = -1;
+      Object.entries(statsTorneio.gols).forEach(([nome, qtd]) => {
+        if (qtd > maxGols) {
+          maxGols = qtd;
+          artilheiroNome = nome;
+        }
+      });
+
+      // 2. Melhor Goleiro
+      let melhorGkNome = "-";
+      let minSofridos = 999;
+      Object.entries(statsTorneio.sofridosGk).forEach(([nome, qtd]) => {
+        if (qtd < minSofridos) {
+          minSofridos = qtd;
+          melhorGkNome = nome;
+        }
+      });
+
+      // Lista de todos os jogadores de linha
+      let todosJogadoresLinha = [];
+      todosTimes.forEach(t => todosJogadoresLinha.push(...t.elenco.slice(1)));
+
+      // 3. Melhor Jogador de Linha
+      todosJogadoresLinha.sort((a, b) => {
+        let pontosA = (statsTorneio.gols[a.nome] || 0) * 12 + a.over;
+        let pontosB = (statsTorneio.gols[b.nome] || 0) * 12 + b.over;
+        return pontosB - pontosA;
+      });
+      let melhorLinha = todosJogadoresLinha[0];
+
+      // 4. Bola Murcha
+      let rankingBolaMurcha = todosJogadoresLinha.slice().sort((a, b) => {
+        let pontosRuimA = (statsTorneio.cartoes[a.nome] || 0) * 20 - (statsTorneio.gols[a.nome] || 0) * 15 - a.over;
+        let pontosRuimB = (statsTorneio.cartoes[b.nome] || 0) * 20 - (statsTorneio.gols[b.nome] || 0) * 15 - b.over;
+        return pontosRuimB - pontosRuimA;
+      });
+      let bolaMurcha = rankingBolaMurcha[0];
+
+      // Texto do Elenco Campeão
+      const nomesElencoCampeao = timeCampeao.elenco.map((j, i) => i === 0 ? `🧤 ${j.nome}` : `⚽ ${j.nome}`).join(", ");
+
+      // Renderizar Cards Visuais
+      const container = document.getElementById("awards-container");
+      container.innerHTML = `
+        <div class="award-card" style="background:#f0fff4; border-color: var(--field-green);">
+          <div class="award-icon">📋</div>
+          <div class="award-info">
+            <h4>Elenco Campeão</h4>
+            <p style="font-size:11px; font-weight:normal;">${nomesElencoCampeao}</p>
+          </div>
+        </div>
+        <div class="award-card">
+          <div class="award-icon">🥇</div>
+          <div class="award-info">
+            <h4>Artilheiro</h4>
+            <p>${artilheiroNome} (${maxGols} gols)</p>
+          </div>
+        </div>
+        <div class="award-card">
+          <div class="award-icon">🧤</div>
+          <div class="award-info">
+            <h4>Melhor Goleiro</h4>
+            <p>${melhorGkNome} (${minSofridos} gols sofridos)</p>
+          </div>
+        </div>
+        <div class="award-card">
+          <div class="award-icon">🌟</div>
+          <div class="award-info">
+            <h4>Melhor Jogador Linha</h4>
+            <p>${melhorLinha.nome} (${melhorLinha.over} OVR)</p>
+          </div>
+        </div>
+        <div class="award-card" style="border-color: #d97706; background: #fffbe3;">
+          <div class="award-icon">🦨</div>
+          <div class="award-info">
+            <h4>Bola Murcha</h4>
+            <p>${bolaMurcha.nome} (${bolaMurcha.over} OVR)</p>
+          </div>
+        </div>
+      `;
+
+      // Montar mensagem para o WhatsApp
+      textoResumoWhatsApp = 
+`🏆 *CRENTIONS LEAGUE - RESUMO FINAL* 🏆
+
+👑 *Campeão:* ${nomeCampeao}
+📋 *Elenco Campeão:* ${timeCampeao.elenco.map(j=>j.nome).join(", ")}
+
+🥇 *Artilheiro:* ${artilheiroNome} (${maxGols} gols)
+🧤 *Melhor Goleiro:* ${melhorGkNome} (${minSofridos} gols sofridos)
+🌟 *Melhor Jogador Linha:* ${melhorLinha.nome}
+🦨 *Bola Murcha:* ${bolaMurcha.nome}
+
+_Jogue você também a Crentions League!_ ⚽🔥`;
+
+      trocarTela("screen-tournament", "screen-awards");
+    }
+
+    function compartilharWhatsApp() {
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(textoResumoWhatsApp)}`;
+      window.open(url, '_blank');
+    }
+
+    function verEscalacao(nomeTime) {
+      const time = todosTimes.find(t => t.nome === nomeTime);
+      if (!time) return;
+
+      document.getElementById("modal-team-name").innerText = `${time.nome} (${time.forca} OVR)`;
+      const list = document.getElementById("modal-player-list");
+      list.innerHTML = "";
+
+      time.elenco.forEach((j, idx) => {
+        list.innerHTML += `
+          <li style="padding: 6px; border-bottom: 1px dashed #ccc; display:flex; justify-content:space-between;">
+            <span>${idx === 0 ? '🧤' : '⚽'} <strong>${j.nome}</strong></span>
+            <strong>OVR ${j.over}</strong>
+          </li>
+        `;
+      });
+
+      document.getElementById("modal-lineup").style.display = "flex";
+    }
+
+    function fecharModal() {
+      document.getElementById("modal-lineup").style.display = "none";
+    }
+
+    function trocarTela(sair, entrar) {
+      document.getElementById(sair).classList.remove("active");
+      document.getElementById(entrar).classList.add("active");
+    }
+  </script>
+</body>
+</html>
